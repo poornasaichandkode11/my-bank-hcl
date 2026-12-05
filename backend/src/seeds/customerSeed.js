@@ -158,6 +158,25 @@ try {
       throw new Error(`Seed beneficiary ownership conflict for customer ${customerSeed.customerId}`);
     }
   }
+
+  if (process.env.SEED_ADMIN_PASSWORD) {
+    const adminPasswordHash = await bcrypt.hash(process.env.SEED_ADMIN_PASSWORD, 12);
+    await Customer.findOneAndUpdate(
+      { customerId: "A9001" },
+      {
+        $setOnInsert: {
+          customerId: "A9001",
+          firstName: "Bank",
+          lastName: "Administrator",
+          email: "admin@example.com",
+          passwordHash: adminPasswordHash,
+          role: "ADMIN",
+          isActive: true
+        }
+      },
+      { upsert: true, runValidators: true, new: true }
+    );
+  }
 } finally {
   await disconnectDatabase();
 }
