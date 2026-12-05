@@ -12,7 +12,9 @@ export default function App() {
 
   return (
     <>
-      <a className="skipLink" href="#main-content">Skip to main content</a>
+      <a className="fixed left-[-9999px] top-3 z-[100] bg-white px-3.5 py-2.5 text-[#174d38] focus:left-3" href="#main-content">
+        Skip to main content
+      </a>
       <AppRoutes />
     </>
   );

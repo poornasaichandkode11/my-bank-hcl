@@ -1,5 +1,0 @@
-.field { display: grid; gap: 7px; }
-.field label { font-weight: 700; color: #26332d; }
-.field input { width: 100%; min-height: 46px; box-sizing: border-box; border: 1px solid #9da7a1; border-radius: 8px; padding: 10px 12px; background: white; }
-.invalid { border-color: #b42318 !important; }
-.error { color: #b42318; font-size: .875rem; }

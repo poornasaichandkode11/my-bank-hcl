@@ -6,7 +6,6 @@ import { loginStarted, loginSucceeded, loginFailed } from "./authSlice.js";
 import { Button } from "../../components/Button/Button.jsx";
 import { Input } from "../../components/Input/Input.jsx";
 import { ErrorMessage } from "../../components/ErrorMessage/ErrorMessage.jsx";
-import styles from "./Login.module.css";
 
 export function Login() {
   const dispatch = useDispatch();
@@ -38,17 +37,17 @@ export function Login() {
   };
 
   return (
-    <main className={styles.page} id="main-content">
-      <section className={styles.card} aria-labelledby="login-title">
-        <div className={styles.brand}>MY BANK</div>
-        <h1 id="login-title">Customer login</h1>
-        <form onSubmit={submit} noValidate>
+    <main className="grid min-h-screen place-items-center bg-[linear-gradient(135deg,#eef3f0,#dfe8e3)] p-6" id="main-content">
+      <section className="grid w-full max-w-[420px] gap-[18px] rounded-[14px] border border-[#d7dfda] bg-white p-[clamp(24px,6vw,40px)] shadow-[0_16px_40px_rgba(20,61,43,0.12)]" aria-labelledby="login-title">
+        <div className="font-black tracking-[0.12em] text-[#174d38]">MY BANK</div>
+        <h1 className="m-0 text-2xl font-bold text-[#173226]" id="login-title">Customer login</h1>
+        <form className="grid gap-4" onSubmit={submit} noValidate>
           <Input id="customerId" label="Customer ID" autoComplete="username" value={customerId} error={validation.customerId}
             onChange={(event) => setCustomerId(event.target.value)} />
-          <div className={styles.passwordRow}>
+          <div className="grid gap-1.5">
             <Input id="password" label="Password" type={showPassword ? "text" : "password"} autoComplete="current-password" value={password} error={validation.password}
               onChange={(event) => setPassword(event.target.value)} />
-            <button type="button" className={styles.toggle} aria-pressed={showPassword}
+            <button type="button" className="justify-self-start cursor-pointer border-0 bg-transparent px-0 py-1 text-[#174d38] underline" aria-pressed={showPassword}
               onClick={() => setShowPassword((visible) => !visible)}>
               {showPassword ? "Hide" : "Show"} password
             </button>
@@ -56,7 +55,7 @@ export function Login() {
           <ErrorMessage>{error}</ErrorMessage>
           <Button type="submit" loading={loading}>Log in</Button>
         </form>
-        <p className={styles.footer}>New to My Bank? <Link to="/register">Create an account</Link></p>
+        <p className="m-0 text-[#45554c]">New to My Bank? <Link className="font-bold text-[#174d38]" to="/register">Create an account</Link></p>
       </section>
     </main>
   );

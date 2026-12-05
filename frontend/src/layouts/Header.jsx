@@ -1,16 +1,21 @@
 import { useDispatch, useSelector } from "react-redux";
 import { logout } from "../features/auth/authThunk.js";
-import styles from "./MainLayout.module.css";
 
 export function Header() {
   const dispatch = useDispatch();
   const user = useSelector((state) => state.auth.user);
   return (
-    <header className={styles.header}>
+    <header className="col-span-full flex items-center justify-between bg-[#174d38] px-6 text-white">
       <strong>MY BANK</strong>
-      <div className={styles.headerActions}>
+      <div className="flex items-center gap-3">
         {user && <span>{user.firstName} {user.lastName}</span>}
-        <button type="button" onClick={() => dispatch(logout())}>Logout</button>
+        <button
+          className="min-h-9 cursor-pointer rounded-md border border-white bg-transparent px-3 text-white hover:bg-white/10"
+          type="button"
+          onClick={() => dispatch(logout())}
+        >
+          Logout
+        </button>
       </div>
     </header>
   );

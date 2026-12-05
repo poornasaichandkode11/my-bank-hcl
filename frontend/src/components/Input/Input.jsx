@@ -1,13 +1,17 @@
-import styles from "./Input.module.css";
-
 export function Input({ id, label, error, hint, ...props }) {
   const describedBy = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(" ") || undefined;
   return (
-    <div className={styles.field}>
-      <label htmlFor={id}>{label}</label>
-      <input id={id} className={error ? styles.invalid : ""} aria-invalid={Boolean(error)} aria-describedby={describedBy} {...props} />
-      {hint && <small id={`${id}-hint`}>{hint}</small>}
-      {error && <span id={`${id}-error`} className={styles.error}>{error}</span>}
+    <div className="grid gap-[7px]">
+      <label className="font-bold text-[#26332d]" htmlFor={id}>{label}</label>
+      <input
+        id={id}
+        className="min-h-[46px] w-full rounded-lg border border-[#9da7a1] bg-white px-3 py-2.5 aria-invalid:border-[#b42318]"
+        aria-invalid={Boolean(error)}
+        aria-describedby={describedBy}
+        {...props}
+      />
+      {hint && <small id={`${id}-hint`} className="text-sm text-[#45554c]">{hint}</small>}
+      {error && <span id={`${id}-error`} className="text-sm text-[#b42318]">{error}</span>}
     </div>
   );
 }

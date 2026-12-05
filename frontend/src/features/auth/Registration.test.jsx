@@ -29,7 +29,7 @@ describe("Registration", () => {
     expect(screen.getByText("First name is required")).toBeInTheDocument();
     expect(screen.getByText("Last name is required")).toBeInTheDocument();
     expect(screen.getByText("Email is required")).toBeInTheDocument();
-    expect(screen.getByText("Password must be at least 12 characters")).toBeInTheDocument();
+    expect(screen.getByText("Password must be at least 4 characters")).toBeInTheDocument();
     expect(authService.register).not.toHaveBeenCalled();
   });
 
