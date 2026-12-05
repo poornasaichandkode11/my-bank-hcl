@@ -4,6 +4,8 @@ import { Login } from "../features/auth/Login.jsx";
 import { Registration } from "../features/auth/Registration.jsx";
 import { ProtectedRoute } from "./ProtectedRoute.jsx";
 import { MainLayout } from "../layouts/MainLayout.jsx";
+import { BeneficiariesList } from "../features/beneficiaries/BeneficiariesList.jsx";
+import { BeneficiaryForm } from "../features/beneficiaries/BeneficiaryForm.jsx";
 
 function Placeholder({ title }) {
   return <><h1>{title}</h1><p>This feature is prepared for the next implementation phase.</p></>;
@@ -23,7 +25,9 @@ export function AppRoutes() {
         <Route element={<MainLayout />}>
           <Route path="/accounts" element={<Placeholder title="Account Summary" />} />
           <Route path="/accounts/:accountId" element={<Placeholder title="Account Details" />} />
-          <Route path="/beneficiaries" element={<Placeholder title="Beneficiaries" />} />
+          <Route path="/beneficiaries" element={<BeneficiariesList />} />
+          <Route path="/beneficiaries/new" element={<BeneficiaryForm />} />
+          <Route path="/beneficiaries/:beneficiaryId/edit" element={<BeneficiaryForm />} />
           <Route path="/transfers" element={<Placeholder title="Fund Transfer" />} />
         </Route>
       </Route>
