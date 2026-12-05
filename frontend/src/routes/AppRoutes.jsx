@@ -2,7 +2,9 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { Login } from "../features/auth/Login.jsx";
 import { Registration } from "../features/auth/Registration.jsx";
+import { AdminDashboard } from "../features/admin/AdminDashboard.jsx";
 import { AccountSummary } from "../features/accounts/AccountSummary.jsx";
+import { AdminRoute } from "./AdminRoute.jsx";
 import { ProtectedRoute } from "./ProtectedRoute.jsx";
 import { MainLayout } from "../layouts/MainLayout.jsx";
 import { BeneficiariesList } from "../features/beneficiaries/BeneficiariesList.jsx";
@@ -30,6 +32,9 @@ export function AppRoutes() {
           <Route path="/beneficiaries/new" element={<BeneficiaryForm />} />
           <Route path="/beneficiaries/:beneficiaryId/edit" element={<BeneficiaryForm />} />
           <Route path="/transfers" element={<Placeholder title="Fund Transfer" />} />
+          <Route element={<AdminRoute />}>
+            <Route path="/admin" element={<AdminDashboard />} />
+          </Route>
         </Route>
       </Route>
       <Route path="/" element={<Navigate to="/accounts" replace />} />

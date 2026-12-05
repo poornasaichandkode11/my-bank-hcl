@@ -7,6 +7,7 @@ import crypto from "node:crypto";
 import { env } from "./config/env.js";
 import { createContainer } from "./container.js";
 import { createAccountRoutes } from "./routes/accountRoutes.js";
+import { createAdminRoutes } from "./routes/adminRoutes.js";
 import { createAuthRoutes } from "./routes/authRoutes.js";
 import { createBeneficiaryRoutes } from "./routes/beneficiaryRoutes.js";
 import { requestLogger } from "./middleware/requestLogger.js";
@@ -44,6 +45,7 @@ export function createApp() {
   });
   app.use("/api/auth", createAuthRoutes(container.authController));
   app.use("/api/accounts", createAccountRoutes(container.accountController));
+  app.use("/api/admin", createAdminRoutes(container.adminController, container.adminMiddleware));
   app.use("/api/beneficiaries", createBeneficiaryRoutes(container.beneficiaryController));
 
   app.use(notFoundMiddleware);
