@@ -39,10 +39,10 @@ export function Login() {
   return (
     <main className="grid min-h-screen place-items-center bg-[linear-gradient(135deg,#eef3f0,#dfe8e3)] p-6" id="main-content">
       <section className="grid w-full max-w-[420px] gap-[18px] rounded-[14px] border border-[#d7dfda] bg-white p-[clamp(24px,6vw,40px)] shadow-[0_16px_40px_rgba(20,61,43,0.12)]" aria-labelledby="login-title">
-        <div className="font-black tracking-[0.12em] text-[#174d38]">MY BANK</div>
-        <h1 className="m-0 text-2xl font-bold text-[#173226]" id="login-title">Customer login</h1>
+        <div className="text-center text-lg font-black tracking-[0.12em] text-[#174d38]">MY BANK</div>
+        <h1 className="m-0 text-center text-2xl font-bold text-[#173226]" id="login-title">Customer login</h1>
         <form className="grid gap-4" onSubmit={submit} noValidate>
-          <Input id="customerId" label="Customer ID" autoComplete="username" value={customerId} error={validation.customerId}
+          <Input id="customerId" label="Customer ID" placeholder="Enter your Customer ID" autoComplete="username" value={customerId} error={validation.customerId}
             onChange={(event) => setCustomerId(event.target.value)} />
           <div className="grid gap-1.5">
             <Input id="password" label="Password" type={showPassword ? "text" : "password"} autoComplete="current-password" value={password} error={validation.password}

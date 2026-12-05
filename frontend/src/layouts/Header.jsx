@@ -7,8 +7,8 @@ export function Header() {
   return (
     <header className="col-span-full flex items-center justify-between bg-[#174d38] px-6 text-white">
       <strong>MY BANK</strong>
-      <div className="flex items-center gap-3">
-        {user && <span>{user.firstName} {user.lastName}</span>}
+      <div className="flex min-w-0 items-center justify-end gap-3">
+        {user && <span className="max-w-[220px] truncate whitespace-nowrap text-right max-[500px]:hidden">{user.firstName} {user.lastName}</span>}
         <button
           className="min-h-9 cursor-pointer rounded-md border border-white bg-transparent px-3 text-white hover:bg-white/10"
           type="button"
