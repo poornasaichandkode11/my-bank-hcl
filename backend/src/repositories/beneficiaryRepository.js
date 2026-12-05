@@ -9,8 +9,10 @@ export class BeneficiaryRepository {
     return Beneficiary.find({ customerId }).sort({ name: 1 }).lean();
   }
 
-  findByIdForCustomer(beneficiaryId, customerId) {
-    return Beneficiary.findOne({ _id: beneficiaryId, customerId, isActive: true }).lean();
+  findByIdForCustomer(beneficiaryId, customerId, session) {
+    const query = Beneficiary.findOne({ _id: beneficiaryId, customerId, isActive: true });
+    if (session) query.session(session);
+    return query.lean();
   }
 
   create(beneficiary) {

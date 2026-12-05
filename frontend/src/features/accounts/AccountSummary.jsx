@@ -1,12 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
+import { useSelector } from "react-redux";
 import { Link, useParams } from "react-router-dom";
+import { Button } from "../../components/Button/Button.jsx";
 import { ErrorMessage } from "../../components/ErrorMessage/ErrorMessage.jsx";
+import { Input } from "../../components/Input/Input.jsx";
 import { Loader } from "../../components/Loader/Loader.jsx";
+import { AccountMoneyActions } from "./AccountMoneyActions.jsx";
 import { accountService } from "./accountService.js";
 
-const moneyFormatter = new Intl.NumberFormat("en-GB", {
+const moneyFormatter = new Intl.NumberFormat("en-IN", {
   style: "currency",
-  currency: "GBP"
+  currency: "INR"
 });
 
 const dateFormatter = new Intl.DateTimeFormat("en-GB", {
@@ -15,8 +19,16 @@ const dateFormatter = new Intl.DateTimeFormat("en-GB", {
   year: "numeric"
 });
 
-function formatMoney(amountPence) {
-  return moneyFormatter.format(amountPence / 100);
+function formatMoney(amountPaise) {
+  return moneyFormatter.format(amountPaise / 100);
+}
+
+function parsePaise(value) {
+  const normalized = value.trim();
+  if (!/^\d{1,9}(?:\.\d{1,2})?$/.test(normalized)) return null;
+  const [rupees, paise = ""] = normalized.split(".");
+  const amount = Number(rupees) * 100 + Number((paise + "00").slice(0, 2));
+  return Number.isSafeInteger(amount) && amount > 0 ? amount : null;
 }
 
 function formatDate(value) {
@@ -28,7 +40,7 @@ function maskAccountNumber(value) {
   return value.length > 4 ? `•••• ${value.slice(-4)}` : value;
 }
 
-function AccountSummaryCard({ account, selected }) {
+function AccountSummaryCard({ account, selected, canOperate, onBalanceChanged }) {
   return (
     <article className={`grid gap-5 rounded-2xl border p-5 transition sm:p-6 ${selected ? "border-[#174d38] bg-[#f2f7f4] shadow-sm" : "border-[#d7dfda] bg-white hover:border-[#9bb5a6]"}`}>
       <div className="flex items-start justify-between gap-3">
@@ -42,7 +54,7 @@ function AccountSummaryCard({ account, selected }) {
       </div>
       <div>
         <p className="m-0 text-sm text-[#617168]">Current balance</p>
-        <p className="mt-1 text-3xl font-semibold tracking-tight text-[#173226]">{formatMoney(account.balancePence)}</p>
+        <p className="mt-1 text-3xl font-semibold tracking-tight text-[#173226]">{formatMoney(account.balancePaise)}</p>
       </div>
       <Link
         className={`inline-flex min-h-10 items-center justify-center rounded-lg border px-4 text-sm font-semibold no-underline transition ${selected ? "border-[#174d38] bg-[#174d38] text-white hover:bg-[#0d3d2b]" : "border-[#b8c8bf] bg-white text-[#174d38] hover:bg-[#edf4ef]"}`}
@@ -51,12 +63,14 @@ function AccountSummaryCard({ account, selected }) {
       >
         {selected ? "Viewing activity" : "View activity"}
       </Link>
+      {canOperate && <AccountMoneyActions account={account} onComplete={onBalanceChanged} />}
     </article>
   );
 }
 
 export function AccountSummary() {
   const { accountId } = useParams();
+  const canOpenAccount = useSelector((state) => state.auth.user?.role === "CUSTOMER");
   const [accounts, setAccounts] = useState([]);
   const [accountsLoading, setAccountsLoading] = useState(true);
   const [accountsError, setAccountsError] = useState("");
@@ -65,6 +79,12 @@ export function AccountSummary() {
   const [transactionsLoading, setTransactionsLoading] = useState(false);
   const [transactionsError, setTransactionsError] = useState("");
   const [transactionsRetry, setTransactionsRetry] = useState(0);
+  const [showOpenAccountForm, setShowOpenAccountForm] = useState(false);
+  const [newAccountType, setNewAccountType] = useState("CURRENT");
+  const [openingDeposit, setOpeningDeposit] = useState("");
+  const [openingAccount, setOpeningAccount] = useState(false);
+  const [openAccountError, setOpenAccountError] = useState("");
+  const [openAccountSuccess, setOpenAccountSuccess] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -117,7 +137,43 @@ export function AccountSummary() {
     return () => { active = false; };
   }, [selectedAccount, transactionsRetry]);
 
-  const combinedBalance = accounts.reduce((total, account) => total + account.balancePence, 0);
+  const combinedBalance = accounts.reduce((total, account) => total + account.balancePaise, 0);
+  const availableAccountTypes = ["CURRENT", "SAVINGS"].filter(
+    (type) => !accounts.some((account) => account.accountType === type)
+  );
+  const openingAmountPaise = parsePaise(openingDeposit);
+
+  const openAccount = async (event) => {
+    event.preventDefault();
+    if (!availableAccountTypes.includes(newAccountType)) {
+      setOpenAccountError("You can have only one Current and one Savings account.");
+      return;
+    }
+    if (openingAmountPaise === null) {
+      setOpenAccountError("Enter an initial deposit greater than ₹0.00 with up to two decimal places.");
+      return;
+    }
+    setOpeningAccount(true);
+    setOpenAccountError("");
+    setOpenAccountSuccess("");
+    try {
+      const response = await accountService.openAccount({
+        accountType: newAccountType,
+        openingAmountPaise
+      });
+      const account = response.data.data;
+      setShowOpenAccountForm(false);
+      setOpeningDeposit("");
+      setOpenAccountSuccess(
+        `Your ${account.accountType.toLowerCase()} account is open with a simulated initial deposit of ${formatMoney(account.balancePaise)}. Account ending ${account.accountNumber.slice(-4)}.`
+      );
+      setAccountsRetry((current) => current + 1);
+    } catch (error) {
+      setOpenAccountError(error.message || "Unable to open an account. Please try again.");
+    } finally {
+      setOpeningAccount(false);
+    }
+  };
 
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-8">
@@ -125,14 +181,83 @@ export function AccountSummary() {
         <div className="grid gap-2">
           <p className="m-0 text-sm font-bold uppercase tracking-[0.14em] text-[#47745b]">Your banking</p>
           <h1 className="m-0 text-3xl font-semibold tracking-tight text-[#173226] sm:text-4xl">Account summary</h1>
-          <p className="m-0 max-w-2xl text-[#617168]">A clear view of your accounts and the latest activity.</p>
+          <p className="m-0 max-w-2xl text-[#617168]">A clear view of your accounts and the latest activity. You can have one Current and one Savings account.</p>
         </div>
-        {accountId && (
-          <Link className="text-sm font-semibold text-[#174d38] underline underline-offset-4 hover:text-[#0d3d2b]" to="/accounts">
-            Back to account summary
-          </Link>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          {accountId && (
+            <Link className="text-sm font-semibold text-[#174d38] underline underline-offset-4 hover:text-[#0d3d2b]" to="/accounts">
+              Back to account summary
+            </Link>
+          )}
+          {canOpenAccount && availableAccountTypes.length > 0 && (
+            <Button type="button" onClick={() => {
+              setShowOpenAccountForm((current) => !current);
+              setNewAccountType(availableAccountTypes[0]);
+              setOpenAccountError("");
+            }}>
+              {showOpenAccountForm ? "Cancel" : "Open an account"}
+            </Button>
+          )}
+        </div>
       </header>
+
+      {openAccountSuccess && (
+        <p className="m-0 rounded-lg border border-[#bad9c6] bg-[#f2f8f4] p-4 text-sm font-medium text-[#17613c]" role="status">
+          {openAccountSuccess}
+        </p>
+      )}
+
+      {canOpenAccount && showOpenAccountForm && (
+        <section className="grid gap-4 rounded-2xl border border-[#d7dfda] bg-white p-5 sm:p-6" aria-labelledby="open-account-title">
+          <div className="grid gap-1">
+            <h2 className="m-0 text-xl font-semibold text-[#173226]" id="open-account-title">Open a new account</h2>
+            <p className="m-0 text-sm text-[#617168]">You can open one Current and one Savings account. The initial deposit is simulated and recorded in your transaction history.</p>
+          </div>
+          <form className="grid max-w-xl gap-4" onSubmit={openAccount}>
+            <label className="grid gap-2 font-semibold text-[#26332d]" htmlFor="newAccountType">
+              Account type
+              <select
+                className="min-h-11 rounded-lg border border-[#9da7a1] bg-white px-3 font-normal"
+                id="newAccountType"
+                value={newAccountType}
+                onChange={(event) => setNewAccountType(event.target.value)}
+              >
+                {availableAccountTypes.map((type) => (
+                  <option value={type} key={type}>{type === "CURRENT" ? "Current account" : "Savings account"}</option>
+                ))}
+              </select>
+            </label>
+            <Input
+              id="openingDeposit"
+              label="Initial deposit (INR)"
+              inputMode="decimal"
+              placeholder="0.00"
+              maxLength={12}
+              value={openingDeposit}
+              error={openingDeposit && openingAmountPaise === null
+                ? "Enter a valid amount above ₹0.00 with up to two decimal places."
+                : undefined}
+              onChange={(event) => {
+                setOpeningDeposit(event.target.value);
+                setOpenAccountError("");
+              }}
+              hint="Required. Demo-only money; it will be recorded as an opening deposit."
+            />
+            <div className="flex flex-wrap gap-3">
+              <Button type="submit" loading={openingAccount} disabled={openingAmountPaise === null}>Open account and add money</Button>
+              <Button
+                type="button"
+                className="border border-[#b8c8bf] bg-white text-[#174d38] hover:bg-[#edf4ef]"
+                disabled={openingAccount}
+                onClick={() => { setShowOpenAccountForm(false); setOpeningDeposit(""); }}
+              >
+                Cancel
+              </Button>
+            </div>
+          </form>
+          {openAccountError && <ErrorMessage>{openAccountError}</ErrorMessage>}
+        </section>
+      )}
 
       <section className="grid gap-4 sm:grid-cols-2" aria-label="Account overview">
         <article className="rounded-2xl bg-[#174d38] p-5 text-white sm:p-6">
@@ -179,7 +304,13 @@ export function AccountSummary() {
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {accounts.map((account) => (
-              <AccountSummaryCard key={account.id} account={account} selected={account.id === selectedAccount?.id} />
+              <AccountSummaryCard
+                key={account.id}
+                account={account}
+                selected={account.id === selectedAccount?.id}
+                canOperate={canOpenAccount}
+                onBalanceChanged={() => setAccountsRetry((current) => current + 1)}
+              />
             ))}
           </div>
         )}
@@ -225,7 +356,7 @@ export function AccountSummary() {
                         <td className="hidden px-3 py-4 text-[#617168] sm:table-cell">{transaction.type.replaceAll("_", " ").toLowerCase()}</td>
                         <td className={`whitespace-nowrap px-3 py-4 text-right font-semibold ${isCredit ? "text-[#17613c]" : "text-[#26332d]"}`}>
                           <span className="sr-only">{isCredit ? "Credit " : "Debit "}</span>
-                          {isCredit ? "+" : "−"}{formatMoney(transaction.amountPence)}
+                          {isCredit ? "+" : "−"}{formatMoney(transaction.amountPaise)}
                         </td>
                       </tr>
                     );

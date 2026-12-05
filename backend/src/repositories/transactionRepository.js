@@ -1,6 +1,16 @@
 import { Transaction } from "../models/Transaction.js";
 
 export class TransactionRepository {
+  findByReference(transactionReference, session) {
+    const query = Transaction.findOne({ transactionReference });
+    if (session) query.session(session);
+    return query;
+  }
+
+  createMany(transactions, session) {
+    return Transaction.create(transactions, { session, ordered: true });
+  }
+
   async findForAccount(accountId, { page, limit }) {
     const filter = { accountId };
     const [items, total] = await Promise.all([

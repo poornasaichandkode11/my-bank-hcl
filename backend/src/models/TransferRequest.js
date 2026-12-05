@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 const isSafeInteger = {
   validator: Number.isSafeInteger,
-  message: "{PATH} must be a safe integer in pence"
+  message: "{PATH} must be a safe integer in paise"
 };
 
 const recipientSnapshotSchema = new mongoose.Schema(
@@ -19,10 +19,17 @@ const transferRequestSchema = new mongoose.Schema(
   {
     customerId: { type: mongoose.Schema.Types.ObjectId, ref: "Customer", required: true },
     sourceAccountId: { type: mongoose.Schema.Types.ObjectId, ref: "Account", required: true },
-    beneficiaryId: { type: mongoose.Schema.Types.ObjectId, ref: "Beneficiary" },
+    beneficiaryId: { type: mongoose.Schema.Types.ObjectId, ref: "Beneficiary", required: true },
     recipientSnapshot: { type: recipientSnapshotSchema, required: true, immutable: true },
-    amountPence: { type: Number, required: true, min: 1, validate: isSafeInteger },
-    currency: { type: String, enum: ["GBP"], default: "GBP", required: true },
+    transferType: {
+      type: String,
+      enum: ["INTERNAL", "EXTERNAL_DEMO"],
+      default: "INTERNAL",
+      required: true,
+      immutable: true
+    },
+    amountPaise: { type: Number, required: true, min: 1, validate: isSafeInteger },
+    currency: { type: String, enum: ["INR"], default: "INR", required: true },
     reference: { type: String, trim: true, maxlength: 18 },
     status: {
       type: String,
@@ -38,7 +45,9 @@ const transferRequestSchema = new mongoose.Schema(
       match: [/^[a-f\d]{64}$/i, "OTP must be stored as a SHA-256 digest"]
     },
     otpExpiresAt: { type: Date, required: true },
+    otpSentAt: { type: Date, required: true },
     otpVerificationAttempts: { type: Number, default: 0, min: 0, validate: isSafeInteger, required: true },
+    otpResendCount: { type: Number, default: 0, min: 0, validate: isSafeInteger, required: true },
     verifiedAt: { type: Date },
     completedAt: { type: Date },
     failureCode: { type: String, trim: true, maxlength: 64 }
@@ -47,6 +56,7 @@ const transferRequestSchema = new mongoose.Schema(
 );
 
 transferRequestSchema.index({ customerId: 1, idempotencyKey: 1 }, { unique: true });
+transferRequestSchema.index({ customerId: 1, createdAt: -1 });
 transferRequestSchema.index({ status: 1, createdAt: -1 });
 
 export const TransferRequest = mongoose.models.TransferRequest || mongoose.model("TransferRequest", transferRequestSchema);

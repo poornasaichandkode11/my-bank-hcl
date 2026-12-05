@@ -10,6 +10,7 @@ import { createAccountRoutes } from "./routes/accountRoutes.js";
 import { createAdminRoutes } from "./routes/adminRoutes.js";
 import { createAuthRoutes } from "./routes/authRoutes.js";
 import { createBeneficiaryRoutes } from "./routes/beneficiaryRoutes.js";
+import { createTransferRoutes } from "./routes/transferRoutes.js";
 import { requestLogger } from "./middleware/requestLogger.js";
 import { originProtection } from "./middleware/originProtection.js";
 import { notFoundMiddleware } from "./middleware/notFoundMiddleware.js";
@@ -47,6 +48,7 @@ export function createApp() {
   app.use("/api/accounts", createAccountRoutes(container.accountController));
   app.use("/api/admin", createAdminRoutes(container.adminController, container.adminMiddleware));
   app.use("/api/beneficiaries", createBeneficiaryRoutes(container.beneficiaryController));
+  app.use("/api/transfers", createTransferRoutes(container.transferController));
 
   app.use(notFoundMiddleware);
   app.use(errorMiddleware);

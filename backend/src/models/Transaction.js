@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 const isSafeInteger = {
   validator: Number.isSafeInteger,
-  message: "{PATH} must be a safe integer in pence"
+  message: "{PATH} must be a safe integer in paise"
 };
 
 const transactionSchema = new mongoose.Schema(
@@ -16,9 +16,9 @@ const transactionSchema = new mongoose.Schema(
       required: true
     },
     direction: { type: String, enum: ["CREDIT", "DEBIT"], required: true },
-    amountPence: { type: Number, required: true, min: 1, validate: isSafeInteger },
-    balanceAfterPence: { type: Number, required: true, min: 0, validate: isSafeInteger },
-    currency: { type: String, enum: ["GBP"], default: "GBP", required: true },
+    amountPaise: { type: Number, required: true, min: 1, validate: isSafeInteger },
+    balanceAfterPaise: { type: Number, required: true, min: 0, validate: isSafeInteger },
+    currency: { type: String, enum: ["INR"], default: "INR", required: true },
     description: { type: String, required: true, trim: true, maxlength: 140 }
   },
   { timestamps: true }

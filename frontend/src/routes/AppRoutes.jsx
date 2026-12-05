@@ -9,6 +9,7 @@ import { ProtectedRoute } from "./ProtectedRoute.jsx";
 import { MainLayout } from "../layouts/MainLayout.jsx";
 import { BeneficiariesList } from "../features/beneficiaries/BeneficiariesList.jsx";
 import { BeneficiaryForm } from "../features/beneficiaries/BeneficiaryForm.jsx";
+import { FundTransfer } from "../features/transfers/FundTransfer.jsx";
 
 function Placeholder({ title }) {
   return <><h1>{title}</h1><p>This feature is prepared for the next implementation phase.</p></>;
@@ -31,7 +32,7 @@ export function AppRoutes() {
           <Route path="/beneficiaries" element={<BeneficiariesList />} />
           <Route path="/beneficiaries/new" element={<BeneficiaryForm />} />
           <Route path="/beneficiaries/:beneficiaryId/edit" element={<BeneficiaryForm />} />
-          <Route path="/transfers" element={<Placeholder title="Fund Transfer" />} />
+          <Route path="/transfers" element={<FundTransfer />} />
           <Route element={<AdminRoute />}>
             <Route path="/admin" element={<AdminDashboard />} />
           </Route>

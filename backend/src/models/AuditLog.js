@@ -13,6 +13,7 @@ const auditLogSchema = new mongoose.Schema(
         "TRANSFER_REQUESTED",
         "TRANSFER_STATUS_CHANGED",
         "TRANSFER_COMPLETED",
+        "EXTERNAL_TRANSFER_SIMULATED",
         "TRANSFER_FAILED",
         "LOGIN_SUCCEEDED",
         "LOGIN_FAILED",

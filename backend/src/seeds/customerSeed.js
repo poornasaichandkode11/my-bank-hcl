@@ -21,12 +21,12 @@ const customers = [
     account: {
       accountNumber: "12345678",
       sortCode: "10-20-30",
-      balancePence: 235150,
+      balancePaise: 235150,
       transactions: [
-        { transactionReference: "SEED-C1001-001", transactionDate: new Date("2025-11-03T09:00:00Z"), type: "OPENING_BALANCE", direction: "CREDIT", amountPence: 250000, balanceAfterPence: 250000, description: "Opening balance" },
-        { transactionReference: "SEED-C1001-002", transactionDate: new Date("2025-11-08T14:30:00Z"), type: "CARD_PAYMENT", direction: "DEBIT", amountPence: 1250, balanceAfterPence: 248750, description: "Coffee shop" },
-        { transactionReference: "SEED-C1001-003", transactionDate: new Date("2025-11-12T08:15:00Z"), type: "DIRECT_DEBIT", direction: "DEBIT", amountPence: 15000, balanceAfterPence: 233750, description: "Utility bill" },
-        { transactionReference: "SEED-C1001-004", transactionDate: new Date("2025-11-15T11:10:00Z"), type: "CARD_PAYMENT", direction: "CREDIT", amountPence: 1400, balanceAfterPence: 235150, description: "Card payment refund" }
+        { transactionReference: "SEED-C1001-001", transactionDate: new Date("2025-11-03T09:00:00Z"), type: "OPENING_BALANCE", direction: "CREDIT", amountPaise: 250000, balanceAfterPaise: 250000, description: "Opening balance" },
+        { transactionReference: "SEED-C1001-002", transactionDate: new Date("2025-11-08T14:30:00Z"), type: "CARD_PAYMENT", direction: "DEBIT", amountPaise: 1250, balanceAfterPaise: 248750, description: "Coffee shop" },
+        { transactionReference: "SEED-C1001-003", transactionDate: new Date("2025-11-12T08:15:00Z"), type: "DIRECT_DEBIT", direction: "DEBIT", amountPaise: 15000, balanceAfterPaise: 233750, description: "Utility bill" },
+        { transactionReference: "SEED-C1001-004", transactionDate: new Date("2025-11-15T11:10:00Z"), type: "CARD_PAYMENT", direction: "CREDIT", amountPaise: 1400, balanceAfterPaise: 235150, description: "Card payment refund" }
       ]
     },
     beneficiary: {
@@ -43,11 +43,11 @@ const customers = [
     account: {
       accountNumber: "87654321",
       sortCode: "40-50-60",
-      balancePence: 173250,
+      balancePaise: 173250,
       transactions: [
-        { transactionReference: "SEED-C1002-001", transactionDate: new Date("2025-11-02T10:00:00Z"), type: "OPENING_BALANCE", direction: "CREDIT", amountPence: 200000, balanceAfterPence: 200000, description: "Opening balance" },
-        { transactionReference: "SEED-C1002-002", transactionDate: new Date("2025-11-09T16:20:00Z"), type: "CARD_PAYMENT", direction: "DEBIT", amountPence: 8750, balanceAfterPence: 191250, description: "Grocery shop" },
-        { transactionReference: "SEED-C1002-003", transactionDate: new Date("2025-11-14T07:45:00Z"), type: "DIRECT_DEBIT", direction: "DEBIT", amountPence: 18000, balanceAfterPence: 173250, description: "Mobile phone bill" }
+        { transactionReference: "SEED-C1002-001", transactionDate: new Date("2025-11-02T10:00:00Z"), type: "OPENING_BALANCE", direction: "CREDIT", amountPaise: 200000, balanceAfterPaise: 200000, description: "Opening balance" },
+        { transactionReference: "SEED-C1002-002", transactionDate: new Date("2025-11-09T16:20:00Z"), type: "CARD_PAYMENT", direction: "DEBIT", amountPaise: 8750, balanceAfterPaise: 191250, description: "Grocery shop" },
+        { transactionReference: "SEED-C1002-003", transactionDate: new Date("2025-11-14T07:45:00Z"), type: "DIRECT_DEBIT", direction: "DEBIT", amountPaise: 18000, balanceAfterPaise: 173250, description: "Mobile phone bill" }
       ]
     },
     beneficiary: {
@@ -59,14 +59,14 @@ const customers = [
 ];
 
 for (const customer of customers) {
-  let balancePence = 0;
+  let balancePaise = 0;
   for (const transaction of customer.account.transactions) {
-    balancePence += transaction.direction === "CREDIT" ? transaction.amountPence : -transaction.amountPence;
-    if (!Number.isSafeInteger(balancePence) || balancePence < 0 || balancePence !== transaction.balanceAfterPence) {
+    balancePaise += transaction.direction === "CREDIT" ? transaction.amountPaise : -transaction.amountPaise;
+    if (!Number.isSafeInteger(balancePaise) || balancePaise < 0 || balancePaise !== transaction.balanceAfterPaise) {
       throw new Error(`Inconsistent transaction history for ${customer.customerId}`);
     }
   }
-  if (balancePence !== customer.account.balancePence) {
+  if (balancePaise !== customer.account.balancePaise) {
     throw new Error(`Seed balance does not match transaction history for ${customer.customerId}`);
   }
 }
@@ -100,15 +100,15 @@ try {
           accountNumber: accountSeed.accountNumber,
           sortCode: accountSeed.sortCode,
           accountType: "CURRENT",
-          balancePence: accountSeed.balancePence,
-          currency: "GBP",
+          balancePaise: accountSeed.balancePaise,
+          currency: "INR",
           status: "ACTIVE"
         }
       },
       { upsert: true, runValidators: true, new: true }
     );
 
-    const isSeedAccount = account.customerId.equals(customer._id) && account.balancePence === accountSeed.balancePence;
+    const isSeedAccount = account.customerId.equals(customer._id) && account.balancePaise === accountSeed.balancePaise;
     if (isSeedAccount) {
       for (const transactionSeed of accountSeed.transactions) {
         const transaction = await Transaction.findOneAndUpdate(
@@ -117,7 +117,7 @@ try {
             $setOnInsert: {
               accountId: account._id,
               ...transactionSeed,
-              currency: "GBP"
+              currency: "INR"
             }
           },
           { upsert: true, runValidators: true, new: true }
@@ -126,9 +126,9 @@ try {
           && transaction.transactionDate.getTime() === transactionSeed.transactionDate.getTime()
           && transaction.type === transactionSeed.type
           && transaction.direction === transactionSeed.direction
-          && transaction.amountPence === transactionSeed.amountPence
-          && transaction.balanceAfterPence === transactionSeed.balanceAfterPence
-          && transaction.currency === "GBP"
+          && transaction.amountPaise === transactionSeed.amountPaise
+          && transaction.balanceAfterPaise === transactionSeed.balanceAfterPaise
+          && transaction.currency === "INR"
           && transaction.description === transactionSeed.description;
         if (!matchesSeed) {
           throw new Error(`Seed transaction reference conflict: ${transactionSeed.transactionReference}`);
@@ -148,7 +148,7 @@ try {
         $setOnInsert: {
           customerId: customer._id,
           ...customerSeed.beneficiary,
-          currency: "GBP",
+          currency: "INR",
           isActive: true
         }
       },

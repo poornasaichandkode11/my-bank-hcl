@@ -13,6 +13,47 @@ export class AccountController {
     }
   };
 
+  create = async (req, res, next) => {
+    try {
+      const account = await this.accountService.openAccount(req.user.customerId, req.body);
+      res.status(201).json({
+        success: true,
+        message: "Account opened",
+        data: account
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  deposit = async (req, res, next) => {
+    try {
+      const result = await this.accountService.deposit(
+        req.user.customerId,
+        req.validatedParams.accountId,
+        req.body.amountPaise,
+        req.validatedHeaders["idempotency-key"]
+      );
+      res.status(200).json({ success: true, message: "Simulated cash deposit recorded", data: result });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  withdraw = async (req, res, next) => {
+    try {
+      const result = await this.accountService.withdraw(
+        req.user.customerId,
+        req.validatedParams.accountId,
+        req.body.amountPaise,
+        req.validatedHeaders["idempotency-key"]
+      );
+      res.status(200).json({ success: true, message: "Cash withdrawal recorded", data: result });
+    } catch (error) {
+      next(error);
+    }
+  };
+
   get = async (req, res, next) => {
     try {
       const account = await this.accountService.getAccount(

@@ -8,8 +8,8 @@ import { adminService } from "./adminService.js";
 
 const pageSize = 10;
 
-function formatMoney(amountPence, currency = "GBP") {
-  return new Intl.NumberFormat("en-GB", { style: "currency", currency }).format(amountPence / 100);
+function formatMoney(amountPaise, currency = "INR") {
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency }).format(amountPaise / 100);
 }
 
 function formatDate(value) {
@@ -263,7 +263,7 @@ export function AdminDashboard() {
                     <article className="grid gap-1 rounded-lg border border-[#d7dfda] p-4 text-sm" key={account.id}>
                       <p className="m-0 font-semibold">{account.accountType} | {account.status}</p>
                       <p className="m-0">Account: {account.accountNumber} | Sort code: {account.sortCode}</p>
-                      <p className="m-0 font-semibold">{formatMoney(account.balancePence, account.currency)}</p>
+                      <p className="m-0 font-semibold">{formatMoney(account.balancePaise, account.currency)}</p>
                     </article>
                   ))}
                 </section>
@@ -306,8 +306,8 @@ export function AdminDashboard() {
                               <td className="whitespace-nowrap px-3 py-3">{account?.accountNumber || "-"}</td>
                               <td className="px-3 py-3">{transaction.description}</td>
                               <td className="whitespace-nowrap px-3 py-3">{transaction.type}</td>
-                              <td className="whitespace-nowrap px-3 py-3 text-right">{transaction.direction === "DEBIT" ? "-" : "+"}{formatMoney(transaction.amountPence, transaction.currency)}</td>
-                              <td className="whitespace-nowrap px-3 py-3 text-right">{formatMoney(transaction.balanceAfterPence, transaction.currency)}</td>
+                              <td className="whitespace-nowrap px-3 py-3 text-right">{transaction.direction === "DEBIT" ? "-" : "+"}{formatMoney(transaction.amountPaise, transaction.currency)}</td>
+                              <td className="whitespace-nowrap px-3 py-3 text-right">{formatMoney(transaction.balanceAfterPaise, transaction.currency)}</td>
                             </tr>
                           );
                         })}

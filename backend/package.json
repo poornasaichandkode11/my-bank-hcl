@@ -8,6 +8,7 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "seed": "node src/seeds/customerSeed.js",
+    "migrate:inr": "node src/migrations/migrateToInr.js",
     "test": "vitest"
   },
   "dependencies": {

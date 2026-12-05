@@ -12,6 +12,15 @@ export class BeneficiaryController {
     }
   };
 
+  availableAccounts = async (req, res, next) => {
+    try {
+      const accounts = await this.beneficiaryService.listAvailableAccounts(req.user.customerId);
+      res.status(200).json({ success: true, data: accounts });
+    } catch (error) {
+      next(error);
+    }
+  };
+
   get = async (req, res, next) => {
     try {
       const beneficiary = await this.beneficiaryService.get(

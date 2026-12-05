@@ -7,8 +7,8 @@ function toTransactionResponse(transaction) {
     transactionDate: transaction.transactionDate,
     type: transaction.type,
     direction: transaction.direction,
-    amountPence: transaction.amountPence,
-    balanceAfterPence: transaction.balanceAfterPence,
+    amountPaise: transaction.amountPaise,
+    balanceAfterPaise: transaction.balanceAfterPaise,
     currency: transaction.currency,
     description: transaction.description
   };
