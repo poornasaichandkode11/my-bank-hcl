@@ -20,4 +20,8 @@ export class AuthRepository {
   async findSafeByCustomerId(customerId) {
     return Customer.findOne({ customerId });
   }
+
+  async findActiveByCustomerId(customerId) {
+    return Customer.findOne({ customerId, isActive: true });
+  }
 }

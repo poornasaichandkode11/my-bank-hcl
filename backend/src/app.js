@@ -6,7 +6,9 @@ import rateLimit from "express-rate-limit";
 import crypto from "node:crypto";
 import { env } from "./config/env.js";
 import { createContainer } from "./container.js";
+import { createAccountRoutes } from "./routes/accountRoutes.js";
 import { createAuthRoutes } from "./routes/authRoutes.js";
+import { createBeneficiaryRoutes } from "./routes/beneficiaryRoutes.js";
 import { requestLogger } from "./middleware/requestLogger.js";
 import { originProtection } from "./middleware/originProtection.js";
 import { notFoundMiddleware } from "./middleware/notFoundMiddleware.js";
@@ -41,6 +43,8 @@ export function createApp() {
     res.status(200).json({ success: true, message: "My Bank API is running" });
   });
   app.use("/api/auth", createAuthRoutes(container.authController));
+  app.use("/api/accounts", createAccountRoutes(container.accountController));
+  app.use("/api/beneficiaries", createBeneficiaryRoutes(container.beneficiaryController));
 
   app.use(notFoundMiddleware);
   app.use(errorMiddleware);
