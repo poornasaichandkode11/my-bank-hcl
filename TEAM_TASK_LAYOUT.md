@@ -91,10 +91,8 @@ Backend counterparts should use separate route, validator, controller, service, 
 
 ## Current implementation boundary
 
-The current application has a complete authentication foundation and placeholders for:
+The current application has authentication and account summary/details flows. The remaining placeholders are:
 
-- Account Summary
-- Account Details
 - Beneficiaries
 - Fund Transfer
 
